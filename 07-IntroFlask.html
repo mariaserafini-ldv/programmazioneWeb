@@ -372,6 +372,7 @@
         <a href="#route">Routes</a>
         <a href="#template">Template</a>
         <a href="#cicli">Liste e cicli</a>
+        <a href="#extends">Extends e block</a>
       </nav>
       <a class="home" href="index.html">← Indice</a>
     </div>
@@ -704,11 +705,47 @@ Flask</textarea></div>
       <div class="anteprima" id="c-pv"></div>
     </section>
 
-  </main>
+    <!-- 6 -->
+    <section id="extends">
+      <div class="section-head">
+        <div class="kicker">06 · extends e block</div>
+        <h2>Un modello comune, tante pagine</h2>
+        <p class="lead">Header, menu e footer sono uguali in tutte le pagine: riscriverli in ogni file è faticoso e
+          rischioso. Con i template si scrivono <strong>una volta sola</strong> in un file base che contiene dei
+          "buchi" (<code>{% block %}</code>); ogni pagina lo <strong>estende</strong> con
+          <code>{% extends %}</code> e riempie i buchi con il proprio contenuto. Scegli una pagina, oppure clicca un
+          link del menu nell'anteprima.
+        </p>
+      </div>
+      <div class="pill-toggle" id="x-tg">
+        <button class="active" data-p="home">home.html</button>
+        <button data-p="chi">chi_sono.html</button>
+        <button data-p="progetti">progetti.html</button>
+      </div>
+      <div class="blocco" id="x-base"></div>
+      <div class="blocco" id="x-child"></div>
+      <div class="explain" id="x-exp"></div>
+      <div class="blocco" id="x-py"></div>
+      <div class="pv-label">scheda del browser: <strong id="x-tab"></strong></div>
+      <div class="anteprima" id="x-pv"></div>
+      <div class="note-callout"><strong>Ricorda →</strong> nel file figlio conta solo ciò che sta dentro i
+        <code>block</code>. Se una pagina non ridefinisce un blocco (come <code>home.html</code> con il titolo), resta
+        il contenuto predefinito scritto nella base. Per cambiare una voce del menu si modifica solo
+        <code>base.html</code>: cambia in tutte le pagine. In un progetto reale i link si scrivono con
+        <code>url_for</code>.
+      </div>
+    </section>
 
+  </main>
   <footer>
     Materiale didattico di approfondimento sui Linguaggi per il web · Realizzato con l'assistenza di Claude
     (Anthropic)
+    <br>
+    Quest'opera è distribuita da Maria Serafini con Licenza
+    <a href="https://creativecommons.org" target="_blank" rel="license noopener noreferrer">
+      Creative Commons by-nc-sa</a> <br><img src="by-nc-sa.png" alt="Licenza Creative Commons BY-NC-SA 4.0" width="88"
+      height="31" style="border:0;">
+    </a>
   </footer>
   <script>
     /* ============ HELPERS (come nelle altre pagine) ============ */
@@ -959,16 +996,83 @@ Flask</textarea></div>
 
     /* ----- 5. liste e cicli ----- */
     (function () {
-      var tpl = '<ul>\n  {% for a in argomenti %}\n    <li>{{ a }}</li>\n  {% endfor %}\n</ul>';
+      var tpl = '<ul>\n  {% for k in argomenti %}\n    <li>{{ k }}</li>\n  {% endfor %}\n</ul>';
       $('c-tpl').innerHTML = codeBlock('templates/elenco.html', hlJinja(tpl));
       function render() {
         var items = $('c-lista').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
         var lst = '[' + items.map(function (s) { return '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'; }).join(', ') + ']';
-        var py = '@app.route("/elenco")\ndef elenco():\n    argomenti = ' + lst + '\n    return render_template("elenco.html", argomenti=argomenti)';
+        var py = '@app.route("/elenco")\ndef elenco():\n    argomenti = ' + lst + '\n    return render_template("elenco.html", argomenti = argomenti)';
         $('c-py').innerHTML = codeBlock('app.py', hlPy(py));
         show($('c-pv'), items.length ? jinja(tpl, { argomenti: items }) : '<p><em>La lista è vuota: il ciclo non produce nessun elemento.</em></p>');
       }
       $('c-lista').addEventListener('input', render);
+      render();
+    })();
+
+    /* ----- 6. extends e block ----- */
+    (function () {
+      var base = '<!DOCTYPE html>\n<html lang="it">\n<head>\n  <meta charset="utf-8">\n  <title>{% block titolo %}Il mio sito{% endblock %}</title>\n</head>\n<body>\n  <header>\n    <h1>Il mio sito</h1>\n    <a href="/">Home</a> · <a href="/chi-sono">Chi sono</a> · <a href="/progetti">Progetti</a>\n  </header>\n\n  {% block contenuto %}{% endblock %}\n\n  <footer>© Il mio sito</footer>\n</body>\n</html>';
+      var P = {
+        home: {
+          file: 'home.html',
+          py: '@app.route("/")\ndef home():\n    return render_template("home.html")',
+          tpl: '{% extends "base.html" %}\n\n{% block contenuto %}\n  <h2>Benvenuti</h2>\n  <p>Questa è la pagina principale.</p>\n{% endblock %}'
+        },
+        chi: {
+          file: 'chi_sono.html',
+          py: '@app.route("/chi-sono")\ndef chi_sono():\n    return render_template("chi_sono.html")',
+          tpl: '{% extends "base.html" %}\n\n{% block titolo %}Chi sono{% endblock %}\n\n{% block contenuto %}\n  <h2>Chi sono</h2>\n  <p>Mi chiamo Giulia e frequento la classe 4A.</p>\n{% endblock %}'
+        },
+        progetti: {
+          file: 'progetti.html',
+          py: '@app.route("/progetti")\ndef progetti():\n    progetti = ["Sito personale", "Quiz di informatica"]\n    return render_template("progetti.html", progetti=progetti)',
+          tpl: '{% extends "base.html" %}\n\n{% block titolo %}Progetti{% endblock %}\n\n{% block contenuto %}\n  <h2>I miei progetti</h2>\n  <ul>\n    {% for p in progetti %}\n      <li>{{ p }}</li>\n    {% endfor %}\n  </ul>\n{% endblock %}',
+          ctx: { progetti: ['Sito personale', 'Quiz di informatica'] }
+        }
+      };
+      var LINK = { '/': 'home', '/chi-sono': 'chi', '/progetti': 'progetti' };
+      var STYLE = '<style>header{background:#e4f0ea;padding:8px 14px;margin-bottom:14px}header h1{margin:0 0 4px;font-size:22px}footer{border-top:1px solid #ccc;margin-top:20px;padding-top:8px;color:#555;font-size:14px}a{cursor:pointer}</style>';
+      var info = {
+        ext: ['extends', 'Dice a Flask: questa pagina parte dal modello <code>base.html</code>. Deve essere la prima riga del file.'],
+        blk: ['block', 'Apre il contenuto che andrà nel "buco" con lo stesso nome nella base: questo <code>block contenuto</code> riempie il <code>block contenuto</code> di <code>base.html</code>.'],
+        end: ['endblock', 'Chiude il blocco. Tutto ciò che sta tra <code>block</code> ed <code>endblock</code> sostituisce il blocco omonimo della base.']
+      };
+      var cur = 'home';
+
+      function renderExtends(b, child, ctx) {
+        var blocks = {}, re = /\{%\s*block (\w+)\s*%\}([\s\S]*?)\{%\s*endblock\s*%\}/g;
+        child.replace(re, function (_, n, body) { blocks[n] = body; return ''; });
+        return jinja(b.replace(re, function (_, n, def) { return blocks[n] !== undefined ? blocks[n] : def; }), ctx || {});
+      }
+      function markParts(h) {
+        return h
+          .replace(/<span class="j">(\{% extends[\s\S]*?%\})<\/span>/g, '<span class="j" data-part="ext">$1</span>')
+          .replace(/<span class="j">(\{% block [\s\S]*?%\})<\/span>/g, '<span class="j" data-part="blk">$1</span>')
+          .replace(/<span class="j">(\{% endblock %\})<\/span>/g, '<span class="j" data-part="end">$1</span>');
+      }
+      function render() {
+        var p = P[cur];
+        [].forEach.call($('x-tg').children, function (b) { b.classList.toggle('active', b.dataset.p === cur); });
+        $('x-child').innerHTML = codeBlock('templates/' + p.file + ' · pagina figlia', markParts(hlJinja(p.tpl)));
+        $('x-exp').innerHTML = '<p>Tocca <code>extends</code>, <code>block</code> o <code>endblock</code> nel codice della pagina figlia.</p>';
+        $('x-py').innerHTML = codeBlock('app.py', hlPy(p.py));
+        var out = renderExtends(base, p.tpl, p.ctx);
+        $('x-tab').textContent = (/<title>([\s\S]*?)<\/title>/.exec(out) || [])[1] || '';
+        var root = show($('x-pv'), STYLE + ((/<body>([\s\S]*?)<\/body>/.exec(out) || [])[1] || out));
+        [].forEach.call(root.querySelectorAll('a'), function (a) {
+          a.addEventListener('click', function (e) { e.preventDefault(); var k = LINK[a.getAttribute('href')]; if (k) { cur = k; render(); } });
+        });
+      }
+      $('x-base').innerHTML = codeBlock('templates/base.html · modello comune', hlJinja(base));
+      $('x-child').addEventListener('click', function (e) {
+        var el = e.target.closest('[data-part]'); if (!el) return;
+        var k = el.dataset.part;
+        [].forEach.call($('x-child').querySelectorAll('[data-part]'), function (x) { x.classList.toggle('on', x.dataset.part === k); });
+        $('x-exp').innerHTML = '<h4>' + info[k][0] + '</h4><p>' + info[k][1] + '</p>';
+      });
+      [].forEach.call($('x-tg').children, function (b) {
+        b.addEventListener('click', function () { cur = b.dataset.p; render(); });
+      });
       render();
     })();
 
