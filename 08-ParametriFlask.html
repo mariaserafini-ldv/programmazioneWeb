@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Da HTML a Python - Flask</title>
+  <meta name="description"
+    content="Percorso interattivo: ricevere dati in Flask dal percorso dell'indirizzo, dalla query string e dai form HTML, simulato nel browser">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Solo ciò che manca in style.css (che va caricato prima) */
+    nav.pillnav {
+      flex: 1
+    }
+
+    .blocco {
+      margin-top: 20px
+    }
+
+    .hint {
+      font-family: var(--sans);
+      font-size: 14.5px;
+      color: var(--ink-soft);
+      margin: 14px 0 0
+    }
+
+    .note-callout {
+      margin-top: 20px
+    }
+
+    .note-callout code {
+      background: rgba(255, 255, 255, .6);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: .9em
+    }
+
+    /* riquadri di codice */
+    .codeblock {
+      background: var(--ink);
+      color: #F4F1EA;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 14px 30px -22px rgba(20, 18, 15, .6)
+    }
+
+    .cb-head {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid #3a362f;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #b9b3a4
+    }
+
+    .cb-head i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #5b564c;
+      display: block
+    }
+
+    .cb-head span {
+      margin-left: 8px
+    }
+
+    .cb-body {
+      margin: 0;
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.7;
+      overflow: auto;
+      white-space: pre;
+      tab-size: 2
+    }
+
+    .cb-body .t {
+      color: #7FD4A8
+    }
+
+    .cb-body .c {
+      color: #8FAEE0
+    }
+
+    .cb-body .a {
+      color: #E8C46A
+    }
+
+    .cb-body .m {
+      color: #8a8577
+    }
+
+    .cb-body .j {
+      color: #F0A8CC
+    }
+
+    .cb-body [data-r].on {
+      background: rgba(226, 164, 0, .28)
+    }
+
+    /* anteprima, terminale e controlli */
+    .pv-label {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin: 18px 0 6px
+    }
+
+    .anteprima {
+      display: block;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px;
+      font-family: Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      color: #000
+    }
+
+    .term {
+      margin-top: 12px;
+      background: #141311;
+      color: #b9b3a4;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      min-height: 44px
+    }
+
+    .term .ok {
+      color: #7FD4A8
+    }
+
+    .term .ko {
+      color: #F0907F
+    }
+
+    .ctrl {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      margin-top: 20px
+    }
+
+    .ctrl .chk {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer
+    }
+
+    .url {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .url code {
+      font-size: 13px;
+      background: #fff;
+      border: 1px solid var(--line);
+      padding: 6px 10px;
+      border-radius: 8px
+    }
+
+    .url input[type=text] {
+      font: inherit;
+      font-size: 15px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff
+    }
+
+    .stato {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin: 12px 0 0
+    }
+
+    .stato.ok {
+      background: var(--tag-soft);
+      color: var(--tag)
+    }
+
+    .stato.ko {
+      background: var(--brick-soft);
+      color: var(--brick)
+    }
+
+    /* tabelle */
+    .tab-wrap {
+      overflow-x: auto;
+      margin-top: 18px
+    }
+
+    table.tabella {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      font-size: 15px
+    }
+
+    .tabella th,
+    .tabella td {
+      border: 1px solid var(--line);
+      padding: 9px 12px;
+      text-align: left;
+      vertical-align: top
+    }
+
+    .tabella th {
+      background: var(--paper-2);
+      font-family: var(--sans);
+      font-size: 13.5px
+    }
+
+    .tabella code {
+      background: var(--tag-soft);
+      color: var(--tag);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: .88em
+    }
+  </style>
+</head>
+
+<body>
+  <a href="#main" class="skip-link">Vai al contenuto</a>
+
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#top"><span class="brk">X3</span> · Parametri in Flask</a>
+      <nav class="pillnav" id="pillnav" aria-label="Sezioni">
+        <a href="#vie">Tre vie</a>
+        <a href="#percorso">Nel percorso</a>
+        <a href="#form">Dal modulo</a>
+        <a href="#tipi">Tipi di campo</a>
+        <a href="#nascosti">Campi nascosti</a>
+      </nav>
+      <a class="home" href="index.html">← Indice</a>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <section class="hero" id="top">
+      <h1>Dai <span class="accent">form</span> a Python</h1>
+      <p class="sub">Come ricevere in Flask i dati che arrivano dal browser: dal percorso dell'indirizzo, dalla query
+        string e dai moduli HTML.</p>
+      <div class="meta">
+        <span>Approfondimento</span>
+      </div>
+      <div class="note-callout">Gli esempi di questa pagina <strong>simulano</strong> Flask nel browser, per mostrarti
+        cosa succede passo per passo. Per provarlo davvero, devi eseguire il codice sul computer in locale.
+      </div>
+    </section>
+
+    <!-- 01 -->
+    <section id="vie">
+      <div class="section-head">
+        <div class="kicker">01 · tre vie</div>
+        <h2>Come arrivano i dati a Python</h2>
+        <p class="lead">Un'applicazione Flask può ricevere informazioni dal browser in <strong>tre modi</strong>. Cambia
+          il punto in cui i dati viaggiano e cambia il modo di leggerli: nelle prossime sezioni li proviamo uno per
+          uno.</p>
+      </div>
+      <div class="tab-wrap" style="margin-top:0">
+        <table class="tabella">
+          <tr>
+            <th>Dove viaggiano</th>
+            <th>Esempio</th>
+            <th>Come si legge in Flask</th>
+            <th>Quando si usa</th>
+          </tr>
+          <tr>
+            <td><strong>Nel percorso</strong></td>
+            <td><code>/saluta/Giulia</code></td>
+            <td>Variabile della route, ricevuta come argomento: <code>def saluta(nome)</code></td>
+            <td>Per indicare <em>quale</em> risorsa si vuole: la pagina di un utente, un progetto</td>
+          </tr>
+          <tr>
+            <td><strong>Query string</strong></td>
+            <td><code>/cerca?q=flask</code></td>
+            <td><code>request.args.get("q")</code></td>
+            <td>Per ricerche, filtri e opzioni facoltative; è ciò che invia un form con <code>method="get"</code></td>
+          </tr>
+          <tr>
+            <td><strong>Corpo della richiesta</strong></td>
+            <td>un form con <code>method="post"</code></td>
+            <td><code>request.form["nome"]</code></td>
+            <td>Per inviare dati da salvare o riservati: non compaiono nell'indirizzo</td>
+          </tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section id="percorso">
+      <div class="section-head">
+        <div class="kicker">02 · nel percorso</div>
+        <h2>Una variabile nell'indirizzo: /saluta/&lt;nome&gt;</h2>
+        <p class="lead">Nella route si può scrivere una parte variabile tra parentesi angolari: il valore presente
+          nell'indirizzo arriva alla funzione come <strong>argomento con lo stesso nome</strong>. Scrivi un indirizzo
+          nel
+          browser simulato, oppure scegline uno.</p>
+      </div>
+      <div id="p-code"></div>
+      <div class="ctrl">
+        <div>
+          <label for="p-url">Indirizzo nel browser</label>
+          <div class="url"><code>http://127.0.0.1:5000</code><input type="text" id="p-url" value="/saluta/Giulia"
+              size="18" spellcheck="false"><button class="btn small" id="p-go">Vai</button></div>
+        </div>
+      </div>
+      <div class="url blocco" id="p-chips"></div>
+      <div class="pv-label">anteprima</div>
+      <div class="anteprima" id="p-pv"></div>
+      <span class="stato ok" id="p-stato">200 OK</span>
+      <div class="pv-label">che cosa riceve la funzione</div>
+      <div class="term" id="p-vars" style="margin-top:0"></div>
+      <div class="pv-label">terminale di Flask</div>
+      <div class="term" id="p-log" style="margin-top:0"></div>
+      <div class="note-callout"><strong>Ricorda →</strong> <code>&lt;nome&gt;</code> accetta qualsiasi testo che non
+        contenga <code>/</code>. Con <code>&lt;int:id&gt;</code> Flask accetta <strong>solo numeri interi</strong> e li
+        converte in <code>int</code>: con <code>/progetto/abc</code> la route non corrisponde e la risposta è 404.
+        Esistono anche <code>&lt;float:...&gt;</code> e <code>&lt;path:...&gt;</code>. Nel codice HTML i link si
+        scrivono con <code>url_for('saluta', nome='Giulia')</code>.</div>
+    </section>
+
+    <!-- 03 -->
+    <section id="form">
+      <div class="section-head">
+        <div class="kicker">03 · dal modulo</div>
+        <h2>Python riceve i dati del modulo</h2>
+        <p class="lead">Quando un form usa <code>method="post"</code>, i dati compilati arrivano alla route e si leggono
+          con <code>request.form</code>. Compila il modulo e premi <strong>Invia</strong>.</p>
+      </div>
+      <div id="f-html"></div>
+      <div class="blocco" id="f-py"></div>
+      <div class="ctrl"><label class="chk"><input type="checkbox" id="f-noname"> Togli l'attributo <code>name</code> dal
+          campo</label><button class="btn ghost small" id="f-back">Ricarica la pagina (GET)</button></div>
+      <div class="pv-label">anteprima</div>
+      <div class="anteprima" id="f-pv"></div>
+      <span class="stato ok" id="f-stato">200 OK</span>
+      <div class="term" id="f-log"></div>
+      <div class="note-callout"><strong>Ricorda →</strong> senza <code>name</code> il browser non invia il campo (lo
+        abbiamo visto nella pagina sui form), e <code>request.form["nome"]</code> fallisce: Flask risponde con un errore
+        400. Per un campo facoltativo si usa <code>request.form.get("nome")</code>, che restituisce <code>None</code>
+        invece di dare errore. I dati ricevuti vanno <strong>sempre ricontrollati</strong> dal server, anche se nel form
+        c'è <code>required</code>.
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section id="tipi">
+      <div class="section-head">
+        <div class="kicker">04 · tipi di campo</div>
+        <h2>Che cosa arriva, campo per campo</h2>
+        <p class="lead">Il <code>name</code> di un campo diventa la <strong>chiave</strong> con cui Python legge il suo
+          valore. Ma che cosa viene inviato dipende dal tipo di campo, e alcuni non arrivano affatto. Gli esempi fanno
+          riferimento ai nomi dell'esempio riportato nel codice sotto alla tabella.</p>
+      </div>
+      <div class="note-callout"><strong>NB →</strong> Nell'esempio compare un nuovo tipo di input, con il
+        <code>type = "hidden"</code>, vedi la spiegazione più sotto (sezione 05).
+      </div>
+
+      </div><br>
+      <div class="tab-wrap" style="margin-top:0">
+        <table class="tabella">
+          <tr>
+            <th>Campo</th>
+            <th>Viene inviato…</th>
+            <th>Valore ricevuto</th>
+            <th>Come si legge</th>
+          </tr>
+          <tr>
+            <td><code>input</code> di testo, <code>email</code>, <code>number</code>, <code>date</code>…</td>
+            <td>sempre, anche se vuoto</td>
+            <td>Il testo digitato, <strong>sempre come stringa</strong> (anche per <code>number</code>)</td>
+            <td><code>request.form["nome"]</code></td>
+          </tr>
+          <tr>
+            <td><code>textarea</code></td>
+            <td>sempre</td>
+            <td>Il testo, anche su più righe</td>
+            <td><code>request.form["msg"]</code></td>
+          </tr>
+          <tr>
+            <td><code>select</code></td>
+            <td>sempre: l'opzione scelta</td>
+            <td>Il <code>value</code> dell'<code>option</code> selezionata (se manca, il suo testo)</td>
+            <td><code>request.form["sede"]</code></td>
+          </tr>
+          <tr>
+            <td><code>radio</code></td>
+            <td><strong>solo se uno del gruppo è scelto</strong></td>
+            <td>Il <code>value</code> del radio scelto; i radio di un gruppo hanno lo <strong>stesso
+                <code>name</code></strong></td>
+            <td><code>request.form.get("livello")</code> → <code>None</code> se nessuno è scelto</td>
+          </tr>
+          <tr>
+            <td><code>checkbox</code></td>
+            <td><strong>solo se è spuntata</strong></td>
+            <td>Il suo <code>value</code> (se manca: <code>"on"</code>). Più checkbox con lo stesso <code>name</code>
+              inviano più valori</td>
+            <td><code>request.form.getlist("interessi")</code> → lista (vuota se nessuna)<br>una sola:
+              <code>request.form.get("privacy")</code>
+            </td>
+          </tr>
+          <tr>
+            <td><code>input type="hidden"</code></td>
+            <td>sempre</td>
+            <td>Il <code>value</code> scritto nell'HTML</td>
+            <td><code>request.form["origine"]</code></td>
+          </tr>
+          <tr>
+            <td><code>button</code> con <code>name</code> e <code>value</code></td>
+            <td>solo se è il pulsante cliccato</td>
+            <td>Il suo <code>value</code></td>
+            <td><code>request.form.get("azione")</code></td>
+          </tr>
+          <tr>
+            <td>qualsiasi campo <strong>senza <code>name</code></strong></td>
+            <td>mai</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        </table>
+      </div>
+
+      <p class="hint" style="margin-top:26px">Mettiamolo alla prova. Compila il modulo (lascia qualcosa non scelto o non
+        spuntato, scegli più checkbox) e osserva che cosa riceve Flask. Poi cambia il metodo da <code>post</code> a
+        <code>get</code>.
+      </p>
+      <div class="ctrl">
+        <div class="pill-toggle" id="s-tg">
+          <button class="active" data-m="post">method="post"</button>
+          <button data-m="get">method="get"</button>
+        </div>
+      </div>
+      <div class="blocco" id="s-form"></div>
+      <div class="pv-label">anteprima · iscrizione.html</div>
+      <div class="anteprima" id="s-pv"></div>
+      <div id="s-res"></div>
+      <div class="note-callout"><strong>Ricorda →</strong> con <code>get</code> i dati finiscono nell'indirizzo, quindi
+        anche il campo nascosto diventa visibile a tutti: per dati riservati si usa <code>post</code>. E in entrambi i
+        casi <strong>tutto arriva come testo</strong>: per un numero serve convertire, ad esempio
+        <code>int(request.form["eta"])</code>, dopo aver controllato che il valore sia valido.
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section id="nascosti">
+      <div class="section-head">
+        <div class="kicker">05 · campi nascosti</div>
+        <h2>Parametri che l'utente non vede</h2>
+        <p class="lead">Un campo <code>type="hidden"</code> non compare nel modulo, ma viene inviato come gli altri.
+          Serve a passare al server informazioni che l'utente non deve scrivere: ad esempio l'<strong>id</strong> della
+          nota che sta modificando, oppure la pagina da cui arriva.</p>
+      </div>
+      <div class="blocco" id="h-form"></div>
+      <div class="ctrl"><label class="chk"><input type="checkbox" id="h-show"> Mostra il campo nascosto</label></div>
+      <div class="pv-label">anteprima</div>
+      <div class="anteprima" id="h-pv"></div>
+      <div id="h-res"></div>
+      <p class="hint">Con il segno di spunta vedi che cosa trova chi apre gli strumenti per sviluppatori del browser
+        (F12): il campo si può leggere e <strong>modificare</strong>. Nel codice dell'HTML non cambia nulla.</p>
+      <div class="note-callout"><strong>Attenzione →</strong> un campo nascosto non è un campo protetto. Non va usato
+        per dati riservati né per decisioni di sicurezza (prezzi, permessi, a chi appartiene un record): il server deve
+        sempre ricontrollare.</div>
+
+      <h3 style="font-size:20px;margin:34px 0 8px">Tre modi per passare lo stesso id</h3>
+      <div class="tab-wrap" style="margin-top:0">
+        <table class="tabella">
+          <tr>
+            <th>Dove</th>
+            <th>HTML</th>
+            <th>Flask</th>
+            <th>Visibile?</th>
+          </tr>
+          <tr>
+            <td>Nel percorso</td>
+            <td><code>&lt;form action="/nota/3" method="post"&gt;</code></td>
+            <td><code>@app.route("/nota/&lt;int:id&gt;", methods=["POST"])</code></td>
+            <td>Sì, nell'indirizzo</td>
+          </tr>
+          <tr>
+            <td>Campo nascosto</td>
+            <td><code>&lt;input type="hidden" name="id" value="3"&gt;</code></td>
+            <td><code>request.form["id"]</code></td>
+            <td>Non nel modulo, ma modificabile</td>
+          </tr>
+          <tr>
+            <td>Query string</td>
+            <td><code>&lt;form action="/nota?id=3" method="post"&gt;</code></td>
+            <td><code>request.args.get("id")</code></td>
+            <td>Sì, nell'indirizzo</td>
+          </tr>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Materiale didattico di approfondimento sui Linguaggi per il web · Realizzato con l'assistenza di Claude
+    (Anthropic)
+    <br>
+    Quest'opera è distribuita da Maria Serafini con Licenza
+    <a href="https://creativecommons.org" target="_blank" rel="license noopener noreferrer">
+      Creative Commons by-nc-sa</a> <br><img src="by-nc-sa.png" alt="Licenza Creative Commons BY-NC-SA 4.0" width="88"
+      height="31" style="border:0;">
+  </footer>
+
+
+  <script>
+    /* ============ HELPERS ============ */
+    function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+    function hlTags(s) {
+      var re = /<!DOCTYPE[^>]*>|<\/?[a-zA-Z][^>]*>/g;
+      var out = '', last = 0, m;
+      while ((m = re.exec(s))) {
+        out += esc(s.slice(last, m.index));
+        var tag = m[0];
+        if (tag.charAt(1) === '!') { out += '<span class="m">' + esc(tag) + '</span>'; }
+        else {
+          var p = /^(<\/?)([a-zA-Z0-9]+)([\s\S]*?)(\/?>)$/.exec(tag);
+          var attrs = esc(p[3]).replace(/([\w-]+)(=)("[^"]*")/g, '<span class="c">$1</span>$2<span class="a">$3</span>');
+          out += esc(p[1]) + '<span class="t">' + p[2] + '</span>' + attrs + esc(p[4]);
+        }
+        last = re.lastIndex;
+      }
+      return out + esc(s.slice(last));
+    }
+
+    function hlHTML(src) {
+      return hlTags(src);
+    }
+
+    function codeBlock(title, bodyHtml) {
+      return '<div class="codeblock"><div class="cb-head"><i></i><i></i><i></i><span>' + title + '</span></div><pre class="cb-body">' + bodyHtml + '</pre></div>';
+    }
+
+    function $(id) { return document.getElementById(id); }
+
+    function hlPy(src) {
+      var KW = /^(from|import|def|return|if|elif|else|for|in|and|or|not|True|False|None|with|as)$/;
+      var re = /(#.*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(@[\w.]+)|([A-Za-z_]\w*)|(\d+)/g;
+      var out = '', last = 0, m, afterDef = false;
+      while ((m = re.exec(src))) {
+        out += esc(src.slice(last, m.index));
+        if (m[1]) out += '<span class="m">' + esc(m[1]) + '</span>';
+        else if (m[2]) out += '<span class="a">' + esc(m[2]) + '</span>';
+        else if (m[3]) out += '<span class="t">' + esc(m[3]) + '</span>';
+        else if (m[4]) {
+          if (KW.test(m[4])) out += '<span class="t">' + m[4] + '</span>';
+          else if (afterDef || src.charAt(re.lastIndex) === '(') out += '<span class="c">' + m[4] + '</span>';
+          else out += m[4];
+          afterDef = (m[4] === 'def');
+        } else out += '<span class="a">' + m[5] + '</span>';
+        last = re.lastIndex;
+      }
+      return out + esc(src.slice(last));
+    }
+
+    function hlJinja(src) {
+      return hlHTML(src).replace(/(\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\})/g, '<span class="j">$1</span>');
+    }
+
+    function jinja(t, ctx) {
+      return t.replace(/\{\{\s*(.+?)\s*\}\}/g, function (_, e) {
+        var v = ctx[e.trim()];
+        return v == null ? '' : esc(String(v));
+      });
+    }
+
+    function show(host, html) {
+      var root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+      root.innerHTML = html;
+      return root;
+    }
+
+    function log(el, method, path, code, keep) {
+      var line = '127.0.0.1 - - "' + esc(method + ' ' + path) + ' HTTP/1.1" <span class="' + (code < 400 ? 'ok' : 'ko') + '">' + code + '</span> -';
+      var lines = el.dataset.l ? el.dataset.l.split('\n') : [];
+      lines.push(line); lines = lines.slice(-(keep || 5));
+      el.dataset.l = lines.join('\n'); el.innerHTML = lines.join('\n');
+    }
+
+    /* valori dei campi di un form, come li raccoglie il browser: lista di coppie [name, value] */
+    function entries(form) {
+      var out = [];
+      new FormData(form).forEach(function (v, k) { out.push([k, typeof v === 'string' ? v : v.name]); });
+      return out;
+    }
+    function getlist(es, k) { return es.filter(function (e) { return e[0] === k; }).map(function (e) { return e[1]; }); }
+    function first(es, k) { var l = getlist(es, k); return l.length ? l[0] : null; }
+    /* rappresentazione Python di un valore */
+    function repr(v) {
+      if (v === null) return 'None';
+      if (Array.isArray(v)) return '[' + v.map(repr).join(', ') + ']';
+      return '"' + String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+    }
+    function table(rows) {
+      return '<div class="tab-wrap"><table class="tabella"><tr><th>Variabile</th><th>Valore in Python</th><th>Perché</th></tr>' +
+        rows.map(function (r) { return '<tr><td><code>' + r[0] + '</code></td><td><code>' + esc(r[1]) + '</code></td><td>' + r[2] + '</td></tr>'; }).join('') +
+        '</table></div>';
+    }
+
+    /* ============ NAV ACTIVE STATE ============ */
+    (function () {
+      var links = document.querySelectorAll('#pillnav a');
+      var sections = [].map.call(links, function (l) { return document.querySelector(l.getAttribute('href')); });
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            var id = '#' + e.target.id;
+            links.forEach(function (l) { l.classList.toggle('active', l.getAttribute('href') === id); });
+          }
+        });
+      }, { rootMargin: '-40% 0px -55% 0px' });
+      sections.forEach(function (s) { if (s) io.observe(s); });
+      window.addEventListener('scroll', function () {
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+          var last = links[links.length - 1];
+          links.forEach(function (l) { l.classList.toggle('active', l === last); });
+        }
+      }, { passive: true });
+    })();
+
+    /* ----- 2. variabili nel percorso ----- */
+    (function () {
+      var R = [
+        {
+          src: '@app.route("/saluta/<nome>")\ndef saluta(nome):\n    return render_template("risposta.html", nome=nome)',
+          re: /^\/saluta\/([^\/]+)$/,
+          vars: function (m) { return 'nome = ' + repr(m[1]) + '    # testo'; },
+          html: function (m) { return jinja('<h2>Ciao, {{ nome }}!</h2>', { nome: m[1] }); }
+        },
+        {
+          src: '@app.route("/progetto/<int:id>")\ndef progetto(id):\n    return render_template("progetto.html", id=id)',
+          re: /^\/progetto\/(\d+)$/,
+          vars: function (m) { return 'id = ' + parseInt(m[1], 10) + '    # numero intero (int)'; },
+          html: function (m) { return '<h2>Progetto numero ' + parseInt(m[1], 10) + '</h2>'; }
+        }
+      ];
+      $('p-code').innerHTML = codeBlock('app.py', R.map(function (r, i) {
+        return '<span data-r="' + i + '">' + hlPy(r.src) + '</span>';
+      }).join('\n\n'));
+      var url = $('p-url'), stato = $('p-stato');
+      function go(p) {
+        p = (p || '/').trim(); if (p.charAt(0) !== '/') p = '/' + p;
+        url.value = p;
+        var idx = -1, m = null;
+        R.forEach(function (r, i) { var x = r.re.exec(p); if (x && idx < 0) { idx = i; m = x; } });
+        [].forEach.call($('p-code').querySelectorAll('[data-r]'), function (s) { s.classList.toggle('on', +s.dataset.r === idx); });
+        if (idx >= 0) {
+          show($('p-pv'), R[idx].html(m));
+          $('p-vars').textContent = R[idx].vars(m);
+          stato.textContent = '200 OK'; stato.className = 'stato ok'; log($('p-log'), 'GET', p, 200);
+        } else {
+          show($('p-pv'), '<h1>Not Found</h1><p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>');
+          $('p-vars').textContent = 'Nessuna route corrisponde a questo indirizzo: nessuna funzione viene eseguita.';
+          stato.textContent = '404 Not Found'; stato.className = 'stato ko'; log($('p-log'), 'GET', p, 404);
+        }
+      }
+      ['/saluta/Giulia', '/saluta/Marco', '/progetto/3', '/progetto/abc', '/saluta', '/saluta/Giulia/Rossi'].forEach(function (p) {
+        var b = document.createElement('button'); b.className = 'btn ghost small'; b.textContent = p;
+        b.addEventListener('click', function () { go(p); });
+        $('p-chips').appendChild(b);
+      });
+      $('p-go').addEventListener('click', function () { go(url.value); });
+      url.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(url.value); });
+      go('/saluta/Giulia');
+    })();
+
+    /* ----- 3. dal modulo ----- */
+    (function () {
+      var py = '@app.route("/saluta", methods=["GET", "POST"])\ndef saluta():\n    if request.method == "POST":\n        nome = request.form["nome"]\n        return render_template("risposta.html", nome=nome)\n    return render_template("form.html")';
+      var resp = '<h2>Ciao, {{ nome }}!</h2>\n<p>Il server ha ricevuto il tuo nome.</p>';
+      var noName = $('f-noname'), logEl = $('f-log'), stato = $('f-stato');
+      function formHtml() {
+        return '<form action="/saluta" method="post">\n  <label for="nome">Come ti chiami?</label>\n  <input type="text" id="casellaNome"' + (noName.checked ? '' : ' name="nome"') + '>\n  <button type="submit">Invia</button>\n</form>';
+      }
+      function setStato(code, text) { stato.textContent = code + ' ' + text; stato.className = 'stato ' + (code < 400 ? 'ok' : 'ko'); }
+      function showForm(logGet) {
+        var html = formHtml();
+        $('f-html').innerHTML = codeBlock('templates/form.html', hlHTML(html)) + '<div class="blocco">' + codeBlock('templates/risposta.html', hlJinja(resp)) + '</div>';
+        $('f-py').innerHTML = codeBlock('app.py', hlPy(py));
+        var root = show($('f-pv'), html);
+        root.querySelector('form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var inp = root.getElementById('nome');
+          if (inp.hasAttribute('name')) {
+            show($('f-pv'), jinja(resp, { nome: inp.value }));
+            setStato(200, 'OK'); log(logEl, 'POST', '/saluta', 200);
+          } else {
+            show($('f-pv'), '<h1>Bad Request</h1><p>The browser (or proxy) sent a request that this server could not understand.</p>');
+            setStato(400, 'Bad Request'); log(logEl, 'POST', '/saluta', 400);
+          }
+        });
+        if (logGet) { setStato(200, 'OK'); log(logEl, 'GET', '/saluta', 200); }
+      }
+      noName.addEventListener('change', function () { showForm(true); });
+      $('f-back').addEventListener('click', function () { showForm(true); });
+      showForm(true);
+    })();
+
+    /* ----- 4. tipi di campo ----- */
+    (function () {
+      var method = 'post';
+      function formHtml() {
+        return '<form action="/iscrizione" method="' + method + '">\n' +
+          '  <label for="nome">Nome</label>\n  <input type="text" id="nome" name="nome">\n\n' +
+          '  <p>Livello</p>\n' +
+          '  <input type="radio" id="base" name="livello" value="base">\n  <label for="base">Base</label>\n' +
+          '  <input type="radio" id="avanzato" name="livello" value="avanzato">\n  <label for="avanzato">Avanzato</label>\n\n' +
+          '  <p>Interessi</p>\n' +
+          '  <input type="checkbox" id="i-html" name="interessi" value="html">\n  <label for="i-html">HTML</label>\n' +
+          '  <input type="checkbox" id="i-css" name="interessi" value="css">\n  <label for="i-css">CSS</label>\n' +
+          '  <input type="checkbox" id="i-flask" name="interessi" value="flask">\n  <label for="i-flask">Flask</label>\n\n' +
+          '  <p><label for="sede">Sede</label>\n  <select id="sede" name="sede">\n    <option value="presenza">In presenza</option>\n    <option value="online">Online</option>\n  </select></p>\n\n' +
+          '  <input type="checkbox" id="privacy" name="privacy">\n  <label for="privacy">Accetto l\'informativa</label>\n\n' +
+          '  <input type="hidden" name="origine" value="corso-flask">\n\n' +
+          '  <p><button type="submit">Iscriviti</button></p>\n</form>';
+      }
+      function pyCode() {
+        var src = method === 'get' ? 'request.args' : 'request.form';
+        return (method === 'get' ? '@app.route("/iscrizione")' : '@app.route("/iscrizione", methods=["POST"])') +
+          '\ndef iscrizione():\n    nome = ' + src + '["nome"]\n    livello = ' + src + '.get("livello")\n    interessi = ' + src + '.getlist("interessi")\n    sede = ' + src + '["sede"]\n    privacy = ' + src + '.get("privacy")\n    origine = ' + src + '["origine"]';
+      }
+      function reset() {
+        var html = formHtml();
+        $('s-form').innerHTML = codeBlock('templates/iscrizione.html', hlHTML(html));
+        $('s-res').innerHTML = '<p class="hint">Compila il modulo e premi <strong>Iscriviti</strong>: qui compariranno i dati ricevuti da Flask.</p>';
+        var root = show($('s-pv'), html);
+        root.querySelector('form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var es = entries(root.querySelector('form'));
+          var q = es.map(function (x) { return encodeURIComponent(x[0]) + '=' + encodeURIComponent(x[1]).replace(/%20/g, '+'); }).join('&');
+          var v = { nome: first(es, 'nome'), livello: first(es, 'livello'), interessi: getlist(es, 'interessi'), sede: first(es, 'sede'), privacy: first(es, 'privacy'), origine: first(es, 'origine') };
+          var richiesta = method === 'get'
+            ? 'GET /iscrizione?' + q + '\n(i dati viaggiano nell\'indirizzo)'
+            : 'POST /iscrizione\n\ncorpo della richiesta: ' + q + '\n(l\'indirizzo non contiene i dati)';
+          $('s-res').innerHTML =
+            '<div class="pv-label">come arriva la richiesta</div><div class="term" style="margin-top:0">' + esc(richiesta) + '</div>' +
+            '<div class="blocco">' + codeBlock('app.py', hlPy(pyCode())) + '</div>' +
+            '<div class="pv-label">i valori letti da Python</div>' +
+            table([
+              ['nome', repr(v.nome), 'Il testo digitato, anche se è vuoto: il campo di testo viene sempre inviato.'],
+              ['livello', repr(v.livello), v.livello === null ? 'Nessun radio scelto: la chiave non esiste, e <code>.get()</code> restituisce <code>None</code>.' : 'Il <code>value</code> del radio scelto: gli altri del gruppo non vengono inviati.'],
+              ['interessi', repr(v.interessi), 'Una voce per ogni checkbox spuntata (stesso <code>name</code>); lista vuota se nessuna.'],
+              ['sede', repr(v.sede), 'Il <code>value</code> dell\'opzione scelta nel menu: la select invia sempre qualcosa.'],
+              ['privacy', repr(v.privacy), v.privacy === null ? 'Casella non spuntata: non viene inviata.' : 'Casella spuntata e senza <code>value</code>: il valore è <code>"on"</code>.'],
+              ['origine', repr(v.origine), 'Campo nascosto: il <code>value</code> scritto nell\'HTML, anche se l\'utente non lo vede.']
+            ]);
+        });
+      }
+      var btns = $('s-tg').children;
+      [].forEach.call(btns, function (b) {
+        b.addEventListener('click', function () {
+          method = b.dataset.m;
+          [].forEach.call(btns, function (x) { x.classList.toggle('active', x === b); });
+          reset();
+        });
+      });
+      reset();
+    })();
+
+    /* ----- 5. campi nascosti ----- */
+    (function () {
+      var hidden = '<input type="hidden" name="id" value="3">';
+      var html = '<form action="/nota" method="post">\n  ' + hidden + '\n  <label for="titolo">Titolo</label>\n  <input type="text" id="titolo" name="titolo" value="Appunti di Flask">\n  <button type="submit">Salva</button>\n</form>';
+      var py = '@app.route("/nota", methods=["POST"])\ndef salva_nota():\n    nota_id = int(request.form["id"])\n    titolo = request.form["titolo"]';
+      $('h-form').innerHTML = codeBlock('templates/nota.html', hlHTML(html));
+      function render() {
+        var shown = $('h-show').checked;
+        var pv = shown ? html.replace(hidden, '<label for="idn">id (nascosto)</label>\n  <input type="text" id="idn" name="id" value="3" size="4"><br>') : html;
+        $('h-res').innerHTML = '<p class="hint">Premi <strong>Salva</strong> per vedere cosa riceve Flask.</p>';
+        var root = show($('h-pv'), pv);
+        root.querySelector('form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var es = entries(root.querySelector('form')), id = first(es, 'id'), titolo = first(es, 'titolo');
+          var num = /^-?\d+$/.test(id || '');
+          var rows = [
+            ['nota_id', num ? String(parseInt(id, 10)) : 'ValueError', num
+              ? (id === '3' ? 'Il valore scritto nell\'HTML, arrivato come testo e convertito in numero con <code>int()</code>.' : 'Il valore è stato <strong>modificato</strong>: il server lo riceve senza accorgersene. Prima di usarlo, deve controllare che la nota <code>' + esc(id) + '</code> appartenga davvero a chi sta salvando.')
+              : '<code>int()</code> non riesce a convertire il testo: errore 500. Il dato va controllato prima di essere usato.'],
+            ['titolo', repr(titolo), 'Il testo del campo visibile.']
+          ];
+          $('h-res').innerHTML = '<div class="blocco">' + codeBlock('app.py', hlPy(py)) + '</div><div class="pv-label">i valori letti da Python</div>' + table(rows);
+        });
+      }
+      $('h-show').addEventListener('change', render);
+      render();
+    })();
+  </script>
+</body>
+
+</html>
