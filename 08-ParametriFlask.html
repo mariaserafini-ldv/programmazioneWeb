@@ -386,7 +386,7 @@
         <code>type = "hidden"</code>, vedi la spiegazione più sotto (sezione 05).
       </div>
 
-      </div><br>
+      <br>
       <div class="tab-wrap" style="margin-top:0">
         <table class="tabella">
           <tr>
@@ -449,6 +449,50 @@
           </tr>
         </table>
       </div>
+
+      <h3 style="font-size:20px;margin:34px 0 8px">request.form["nome"] oppure request.form.get("nome")?</h3>
+      <p class="lead">Dipende da che cosa succede se il campo <strong>non è stato inviato</strong>. Le parentesi quadre
+        dicono che il campo <em>deve</em> esserci; <code>.get()</code> che <em>può</em> mancare.</p>
+      <div class="tab-wrap">
+        <table class="tabella">
+          <tr>
+            <th></th>
+            <th><code>request.form["nome"]</code></th>
+            <th><code>request.form.get("nome")</code></th>
+          </tr>
+          <tr>
+            <td><strong>Se il campo c'è</strong></td>
+            <td>restituisce il valore</td>
+            <td>restituisce il valore</td>
+          </tr>
+          <tr>
+            <td><strong>Se il campo manca</strong></td>
+            <td>errore <strong>400 Bad Request</strong>: il programma si ferma</td>
+            <td>restituisce <code>None</code>, oppure il valore di partenza indicato:
+              <code>.get("livello", "base")</code>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Quando si usa</strong></td>
+            <td>campi che arrivano sempre: testo, <code>textarea</code>, <code>select</code>, campo nascosto</td>
+            <td>campi che possono mancare: radio e checkbox non scelti, campi facoltativi</td>
+          </tr>
+          <tr>
+            <td><strong>Nell'esempio</strong></td>
+            <td><code>nome</code>, <code>sede</code>, <code>origine</code></td>
+            <td><code>livello</code>, <code>privacy</code></td>
+          </tr>
+        </table>
+      </div>
+      <p class="hint">Per le checkbox con lo stesso <code>name</code> si usa <code>getlist("interessi")</code>:
+        restituisce sempre una lista, vuota se nessuna è spuntata, quindi non dà mai errore. Nel dubbio,
+        <code>.get()</code> è più prudente: non ferma il programma e il controllo lo fai tu.
+      </p>
+      <div class="blocco" id="g-code"></div>
+      <p class="hint">Anche un campo "obbligatorio" si può leggere con <code>.get()</code> e controllare subito dopo,
+        per
+        rispondere con un messaggio chiaro invece che con un errore. È la validazione lato server, necessaria anche
+        quando nell'HTML c'è <code>required</code>.</p>
 
       <p class="hint" style="margin-top:26px">Mettiamolo alla prova. Compila il modulo (lascia qualcosa non scelto o non
         spuntato, scegli più checkbox) e osserva che cosa riceve Flask. Poi cambia il metodo da <code>post</code> a
@@ -816,6 +860,12 @@
       }
       $('h-show').addEventListener('change', render);
       render();
+    })();
+
+    /* ----- [] oppure .get() ----- */
+    (function () {
+      var src = 'nome = request.form.get("nome", "").strip()\nif not nome:\n    return render_template("form.html", errore="Scrivi il tuo nome")';
+      $('g-code').innerHTML = codeBlock('app.py', hlPy(src));
     })();
   </script>
 </body>
