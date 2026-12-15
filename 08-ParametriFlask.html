@@ -357,6 +357,11 @@
         <p class="lead">Quando un form usa <code>method="post"</code>, i dati compilati arrivano alla route e si leggono
           con <code>request.form</code>. Compila il modulo e premi <strong>Invia</strong>.</p>
       </div>
+      <div class="note-callout"><strong>Attenzione →</strong> Il comando <code>request.form</code> richiama elementi
+        presenti nel modulo <code>request</code> di flask, che va quindi importato nel file principale:
+        <code>from flask import request</code>.
+      </div>
+      <br>
       <div id="f-html"></div>
       <div class="blocco" id="f-py"></div>
       <div class="ctrl"><label class="chk"><input type="checkbox" id="f-noname"> Togli l'attributo <code>name</code> dal
