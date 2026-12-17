@@ -752,7 +752,7 @@
       var resp = '<h2>Ciao, {{ nome }}!</h2>\n<p>Il server ha ricevuto il tuo nome.</p>';
       var noName = $('f-noname'), logEl = $('f-log'), stato = $('f-stato');
       function formHtml() {
-        return '<form action="/saluta" method="post">\n  <label for="nome">Come ti chiami?</label>\n  <input type="text" id="casellaNome"' + (noName.checked ? '' : ' name="nome"') + '>\n  <button type="submit">Invia</button>\n</form>';
+        return '<form action="/saluta" method="post">\n  <label for="nome">Come ti chiami?</label>\n  <input type="text" id="nome"' + (noName.checked ? '' : ' name="nome"') + '>\n  <button type="submit">Invia</button>\n</form>';
       }
       function setStato(code, text) { stato.textContent = code + ' ' + text; stato.className = 'stato ' + (code < 400 ? 'ok' : 'ko'); }
       function showForm(logGet) {
